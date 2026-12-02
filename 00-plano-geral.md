@@ -17,14 +17,34 @@ O aplicativo nativo será **100% standalone** no dispositivo Android, comunicand
 
 | Camada | Escolha | Justificativa |
 |---|---|---|
-| Linguagem & UI | **Kotlin + Jetpack Compose + Material 3** | Padrão oficial moderno do Android, estado unidirecional (`ViewModel` + `StateFlow`) e suporte direto à paleta claro/escuro. |
+| Arquitetura & Estado | **MVVM + Fluxo Unidirecional de Dados (UDF)** | Separação estrita entre **Model**, **ViewModel** (`StateFlow<*UiState>`) e **View** Compose (`collectAsStateWithLifecycle()`), garantindo testabilidade sem depender de UI. |
+| Linguagem & UI | **Kotlin + Jetpack Compose + Material 3** | Padrão oficial moderno do Android, componentes stateless orientados a estado e suporte direto à paleta claro/escuro. |
 | Áudio & Background | **AndroidX Media3 (`ExoPlayer` + `MediaSessionService` + `media3-exoplayer-hls`)** | Substitui o `<audio>` em WebView e elimina o polling HTTP de 25s para metadados ICY. |
 | Rede | **OkHttp + Retrofit + Kotlinx Serialization** | Consumo direto da API `radio-browser.info` com tipagem forte, timeouts e fallback de mirrors. |
 | Persistência | **Room (SQLite)** + **Preferences DataStore** | Room armazena estações salvas/manuais; DataStore armazena tema (`DARK`/`LIGHT`) e preferências simples. |
 | Imagens | **Coil (`coil-compose`)** | Carregamento assíncrono de favicons com cache em disco/memória e fallback para iniciais. |
-| Injeção de Dependência | **Container manual (`AppContainer` na `Application`)** | Módulo único (`:app`), zero boilerplate de Hilt/Kapt, 100% testável via construtor. |
+| Injeção de Dependência | **Container manual (`AppContainer` + `AppViewModelProvider`)** | Módulo único (`:app`) com `viewModelFactory`, zero boilerplate de Hilt/Kapt, 100% testável via construtor. |
 
-### 2.2 Por que Media3 Resolve as Limitações do Wrapper Capacitor
+### 2.2 Arquitetura MVVM + Fluxo Unidirecional de Dados (UDF)
+
+O projeto segue o padrão **MVVM (Model–View–ViewModel)** recomendado pelo Android Jetpack, com fronteiras rígidas:
+
+1. **Model (`domain/` + `data/` + `playback/`):**
+   - Contém modelos de domínio (`Station`, `LibraryStation`, `PlaybackState`, `AppTheme`), regras puras (`StreamUrlValidator`), fontes de dados (`RadioBrowserClient`, `LibraryStationDao`, `ThemePreferences`), repositórios (`LibraryRepository`) e motor de áudio (`RadioPlaybackService`, `PlayerController`, `TrackHistoryTracker`).
+   - Não possui dependência de Compose ou `ViewModel`.
+2. **ViewModel (`ui/*/*ViewModel.kt` + `*UiState.kt`):**
+   - `MainViewModel`: observa `ThemePreferences`, expõe `StateFlow<MainUiState>` e trata `toggleTheme()`.
+   - `HomeViewModel`: combina `LibraryRepository` + `PlayerController`, expõe `StateFlow<HomeUiState>` e trata reprodução, remoção e sincronização.
+   - `SearchViewModel`: combina `RadioBrowserClient` + `LibraryRepository` + `PlayerController`, expõe `StateFlow<SearchUiState>` para ambas as abas e trata busca, pré-escuta, favoritos e CRUD manual.
+   - `PlayerViewModel`: observa `PlayerController.state`, gerencia estado visual do player (`isSheetOpen`, `isTrackHistoryExpanded` com reset automático ao trocar estação), expõe `StateFlow<PlayerUiState>` e delega ações (`togglePlayPause()`, `stopAndClear()`, `retry()`).
+   - Instanciados via `AppViewModelProvider.Factory` (`viewModelFactory { initializer { ... } }`) consumindo dependências do `AppContainer`.
+3. **View (`ui/*/*Route` + `*Screen` / Componentes Compose):**
+   - **Regra de isolamento:** Composables **nunca** acessam `LibraryRepository`, `RadioBrowserClient`, `ThemePreferences` ou `PlayerController` diretamente.
+   - Padrão **`*Route` + `*Screen` stateless**:
+     - `*Route` (stateful): obtém o `ViewModel` via `AppViewModelProvider.Factory` e coleta o estado com `collectAsStateWithLifecycle()`.
+     - `*Screen` / componentes (stateless): recebem apenas `*UiState` imutável e callbacks lambda (`() -> Unit`), facilitando Previews e testes de UI.
+
+### 2.3 Por que Media3 Resolve as Limitações do Wrapper Capacitor
 
 No app legado (`mobile/android/.../MainActivity.java` e `AudioPlaybackService.java`):
 1. O áudio tocava dentro do `<audio>` do WebView, exigindo gerenciamento manual de `WakeLock` e `WifiLock` e um `Service` sem `MediaSession`.
@@ -81,12 +101,13 @@ app/src/main/java/<base_package>/
 ├── RadioFreeApplication.kt
 ├── MainActivity.kt
 ├── di/
-│   └── AppContainer.kt
+│   ├── AppContainer.kt
+│   └── AppViewModelProvider.kt
 ├── domain/
 │   └── model/
 │       ├── Station.kt
 │       ├── LibraryStation.kt
-│       └── PlaybackUiState.kt
+│       └── PlaybackState.kt
 ├── data/
 │   ├── remote/
 │   │   ├── RadioBrowserApi.kt
@@ -112,13 +133,20 @@ app/src/main/java/<base_package>/
     ├── components/
     │   ├── TopBar.kt
     │   └── StationAvatar.kt
+    ├── main/
+    │   ├── MainUiState.kt
+    │   └── MainViewModel.kt
     ├── home/
+    │   ├── HomeUiState.kt
     │   ├── HomeScreen.kt
     │   └── HomeViewModel.kt
     ├── search/
+    │   ├── SearchUiState.kt
     │   ├── SearchScreen.kt
     │   └── SearchViewModel.kt
     └── player/
+        ├── PlayerUiState.kt
+        ├── PlayerViewModel.kt
         ├── MiniPlayerBar.kt
         └── NowPlayingSheet.kt
 ```

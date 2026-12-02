@@ -52,15 +52,17 @@ No legado (`NowPlayingPanel.razor`), havia um polling a cada 25s abrindo uma nov
 
 ---
 
-## 3. Controlador para a UI (`PlayerController.kt`)
+## 3. Controlador de Reprodução — Camada Model (`PlayerController.kt`)
 
-Singleton gerenciado pelo `AppContainer` que conecta via `MediaController.Builder` ao `SessionToken(context, ComponentName(context, RadioPlaybackService::class.java))`.
+Singleton na camada de serviço/Model (gerenciado pelo `AppContainer`) que conecta via `MediaController.Builder` ao `SessionToken(context, ComponentName(context, RadioPlaybackService::class.java))`.
 
-### Estado Exposto (`StateFlow<PlaybackUiState>`)
+> **Fronteira MVVM:** `PlayerController` pertence à camada **Model** e é consumido exclusivamente pelos `ViewModel`s (`PlayerViewModel`, `HomeViewModel`, `SearchViewModel`), nunca diretamente pelas Views Compose.
+
+### Estado de Domínio Exposto (`StateFlow<PlaybackState>`)
 ```kotlin
 enum class PlaybackStatus { IDLE, BUFFERING, PLAYING, PAUSED, ERROR }
 
-data class PlaybackUiState(
+data class PlaybackState(
     val currentStation: Station? = null,
     val status: PlaybackStatus = PlaybackStatus.IDLE,
     val errorMessage: String? = null,

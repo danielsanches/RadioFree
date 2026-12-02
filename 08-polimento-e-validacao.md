@@ -17,7 +17,7 @@ Finalizar requisitos de qualidade para uso real e release no Android, cobrindo p
 ## 2. Resiliência, Ciclo de Vida e Build Release
 
 ### Ciclo de Vida e Conectividade
-- Rotação de tela / mudança de tema do sistema não reiniciam o `PlayerController` nem interrompem o `RadioPlaybackService` (porque o `AppContainer` vive na `Application` e o serviço é `MediaSessionService`).
+- Rotação de tela / mudança de tema do sistema preservam o estado da UI via `ViewModel` + `StateFlow` (`SavedStateHandle` opcional caso seja necessário sobreviver a *process death* no futuro), sem reiniciar o `PlayerController` nem interromper o `RadioPlaybackService` (porque o `AppContainer` vive na `Application` e o serviço é `MediaSessionService`).
 - Verificar comportamento ao perder internet durante reprodução: `ExoPlayer` dispara erro → UI exibe mensagem clara + botão **"Tentar novamente"** no Sheet/Mini-Player.
 - Garantir estado visual consistente ao abrir o app enquanto o serviço já estiver rodando em segundo plano (`MediaController` reconecta e restaura `currentStation` e estado de Play/Pause).
 
@@ -44,7 +44,7 @@ Para `isMinifyEnabled = true` no build `release`:
   - DAO / `LibraryRepository` (CRUD + `syncFromRadioBrowser` ignorando `isLocal`)
   - `TrackHistoryTracker` (deduplicação + cap 25 + reset)
   - `computeStationInitials`
-  - `HomeViewModel` e `SearchViewModel`
+  - `MainViewModelTest`, `HomeViewModelTest`, `SearchViewModelTest` e `PlayerViewModelTest`
 - [ ] `./gradlew assembleDebug` — APK debug gerado sem warnings críticos.
 - [ ] `./gradlew assembleRelease` — build release (com R8 se habilitado) compilando sem erros.
 

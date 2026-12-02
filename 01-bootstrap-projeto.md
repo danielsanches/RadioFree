@@ -25,7 +25,7 @@ Conforme verificado no ambiente:
 
 ### 2. Version Catalog (`gradle/libs.versions.toml`)
 Centralizar versões e bibliotecas principais:
-- **Kotlin & Compose:** Kotlin 2.0+, Compose BOM, `material3`, `material-icons-extended`, `navigation-compose`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-compose`, `coroutines-android`
+- **Kotlin & Compose / MVVM:** Kotlin 2.0+, Compose BOM, `material3`, `material-icons-extended`, `navigation-compose`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-ktx`, `lifecycle-viewmodel-compose`, `coroutines-android`
 - **Mídia (Media3):** `media3-exoplayer`, `media3-exoplayer-hls`, `media3-session`, `media3-ui`
 - **Rede & Serialização:** `okhttp`, `okhttp-logging`, `retrofit`, `kotlinx-serialization-json`, `retrofit-kotlinx-serialization`
 - **Persistência:** `room-runtime`, `room-ktx`, `room-compiler` (via KSP), `datastore-preferences`
@@ -56,9 +56,10 @@ Criar `app/src/main/res/xml/network_security_config.xml`:
 ```
 *(Obrigatório porque diversas estações de rádio ainda transmitem streams em `http://` puro).*
 
-### 4. Recursos Iniciais
+### 4. Recursos Iniciais e Base MVVM
 - Reaproveitar os ícones de launcher e `app-icon.png` existentes em `D:\GIt\RadioNet\ShortwaveNet\ShortwaveNet.Client\wwwroot\app-icon.png` e `D:\GIt\RadioNet\mobile\android\app\src\main\res\mipmap-*`.
 - Criar `strings.xml` em pt-BR (`app_name = "Radio Free Wave"`).
+- Criar `RadioFreeApplication` inicializando o `AppContainer` e a base de `di/AppViewModelProvider.kt` com `viewModelFactory` (DSL oficial do `androidx.lifecycle.viewmodel.dsl`) para injetar dependências nos `ViewModel`s sem Hilt.
 - Criar `MainActivity` mínima exibindo um `Text("Radio Free Wave")` dentro do tema base para validar o pipeline de build.
 
 ---
