@@ -7,18 +7,18 @@ Criar a estrutura inicial compilável do projeto Android nativo em `D:\GIt\Radio
 
 ## Pré-requisitos e Ambiente Local
 Conforme verificado no ambiente:
-- **Android SDK:** `%LOCALAPPDATA%\Android\Sdk`
-- **JDK / JBR:** `C:\Program Files\Android\Android Studio\jbr` (caso `java` não esteja no `PATH`, definir `JAVA_HOME` apontando para o JBR ao rodar `./gradlew`).
+- **Android SDK:** `D:\Android\Sdk` (com `platforms;android-36` e `build-tools;36.0.0` instalados; configurado em `local.properties`).
+- **JDK / JBR:** `C:\Program Files\Android\Android Studio\jbr` (OpenJDK 25.0.4; caso `java` não esteja no `PATH`, definir `JAVA_HOME` apontando para o JBR ao rodar `./gradlew`).
 
 ---
 
 ## Configurações do Projeto
 
 ### 1. SDK e Identidade (`app/build.gradle.kts`)
-- `compileSdk = 35`
-- `targetSdk = 35`
+- `compileSdk = 36`
+- `targetSdk = 36`
 - `minSdk = 26` *(observação: reduzir para `24` apenas se houver exigência explícita de Android 7.x; `minSdk = 26` simplifica `NotificationChannel` e cobertura de Media3).*
-- `applicationId`: `com.radionet.shortwavenet` *(ou `com.radiofree.wave`, conforme decisão confirmada no `00-plano-geral.md`)*.
+- `applicationId`: `com.radiofree.wave` (AGP `9.0.1` + Gradle `9.3.1` + Kotlin `2.3.0` via Built-in Kotlin + KSP `2.3.6`).
 - `versionCode = 1`, `versionName = "1.0.0"`
 - Java / Kotlin JVM target: `17`
 - `buildFeatures { compose = true }`

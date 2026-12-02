@@ -163,7 +163,7 @@ app/src/main/java/<base_package>/
 
 ## 6. Índice de Execução (Checklist)
 
-- [ ] [01-bootstrap-projeto.md](./01-bootstrap-projeto.md) — Estrutura Gradle, dependências, manifesto, rede cleartext e ícones.
+- [x] [01-bootstrap-projeto.md](./01-bootstrap-projeto.md) — Estrutura Gradle, dependências, manifesto, rede cleartext e ícones.
 - [ ] [02-dominio-rede-e-cache.md](./02-dominio-rede-e-cache.md) — Modelos, cliente `radio-browser.info`, cache TTL e validação de URLs.
 - [ ] [03-persistencia-local.md](./03-persistencia-local.md) — Banco Room, `LibraryRepository`, sync e `ThemePreferences` (DataStore).
 - [ ] [04-motor-audio-media3.md](./04-motor-audio-media3.md) — `ExoPlayer`, `MediaSessionService`, histórico ICY e `PlayerController`.
