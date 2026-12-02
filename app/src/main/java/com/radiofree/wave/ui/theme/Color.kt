@@ -1,0 +1,35 @@
+package com.radiofree.wave.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Tema Claro (extraído de ShortwaveNet.Client/wwwroot/app.css)
+val LightBackground = Color(0xFFF8F9FA)
+val LightSurface = Color(0xFFFFFFFF)
+val LightTopBar = Color(0xFFFFFFFF)
+val LightSurfaceVariant = Color(0xFFECEFF1)
+val LightBorder = Color(0xFFDEE2E6)
+val LightTextPrimary = Color(0xFF212529)
+val LightTextMuted = Color(0xFF6C757D)
+val LightPrimary = Color(0xFF3584E4)
+val LightPrimaryHover = Color(0xFF1C5BBF)
+val LightPrimaryContainer = Color(0xFFE7F1FF)
+val LightStationIconBg = Color(0xFFF1F3F5)
+val LightStationFallbackText = Color(0xFF495057)
+
+// Tema Escuro (Padrão — estilo Shortwave)
+val DarkBackground = Color(0xFF242424)
+val DarkTopBar = Color(0xFF2A2A2A)
+val DarkSurfaceVariant = Color(0xFF2E2E2E)
+val DarkCard = Color(0xFF353535)
+val DarkCardHover = Color(0xFF3D3D3D)
+val DarkBorder = Color(0xFF404040)
+val DarkTextPrimary = Color(0xFFFFFFFF)
+val DarkTextMuted = Color(0xFFB0B0B0)
+val DarkPrimary = Color(0xFF1A5FB4)
+val DarkPrimaryLight = Color(0xFF62A0EA)
+val DarkStationIconBg = Color(0xFF2E2E2E)
+val DarkStationFallbackText = Color(0xFFB0B0B0)
+
+val ErrorRed = Color(0xFFE05252)
+val ErrorContainerDark = Color(0xFF4A2020)
+val ErrorContainerLight = Color(0xFFFDECEC)
