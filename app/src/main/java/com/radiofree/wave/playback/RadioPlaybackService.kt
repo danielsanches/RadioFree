@@ -5,18 +5,17 @@ import android.content.Intent
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.Metadata
-import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.radiofree.wave.MainActivity
 
 /**
  * Serviço foreground oficial Media3 para reprodução contínua, notificação de mídia e leitura ICY.
+ *
+ * O próprio ExoPlayer propaga metadados ICY (IcyInfo.populateMediaMetadata) diretamente para
+ * Player.mediaMetadata / MediaSession sem necessidade de substituir o MediaItem ativo.
  */
 @OptIn(UnstableApi::class)
 class RadioPlaybackService : MediaSessionService() {
@@ -36,22 +35,6 @@ class RadioPlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
-
-        exoPlayer.addListener(
-            object : Player.Listener {
-                override fun onMetadata(metadata: Metadata) {
-                    for (i in 0 until metadata.length()) {
-                        val entry = metadata[i]
-                        if (entry is IcyInfo) {
-                            val title = entry.title?.trim()
-                            if (!title.isNullOrEmpty()) {
-                                updateNotificationMetadata(exoPlayer, title)
-                            }
-                        }
-                    }
-                }
-            },
-        )
 
         val sessionActivityIntent = PendingIntent.getActivity(
             this,
@@ -85,30 +68,5 @@ class RadioPlaybackService : MediaSessionService() {
         mediaSession = null
         player = null
         super.onDestroy()
-    }
-
-    private fun updateNotificationMetadata(exoPlayer: ExoPlayer, icyTitle: String) {
-        val currentItem = exoPlayer.currentMediaItem ?: return
-        val existing = currentItem.mediaMetadata
-        val stationName = existing.station?.takeIf { it.isNotBlank() }
-            ?: existing.artist?.takeIf { it.isNotBlank() }
-            ?: existing.title?.toString()
-
-        if (existing.title?.toString() == icyTitle) return
-
-        val updatedMetadata = existing.buildUpon()
-            .setTitle(icyTitle)
-            .setArtist(stationName)
-            .build()
-
-        val updatedItem = currentItem.buildUpon()
-            .setMediaMetadata(updatedMetadata)
-            .build()
-
-        // Atualiza o MediaItem atual preservando a reprodução para refletir a faixa na notificação/lockscreen.
-        val index = exoPlayer.currentMediaItemIndex
-        if (index in 0 until exoPlayer.mediaItemCount) {
-            exoPlayer.replaceMediaItem(index, updatedItem)
-        }
     }
 }
