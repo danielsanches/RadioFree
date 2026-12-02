@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.radiofree.wave.RadioFreeApplication
 import com.radiofree.wave.ui.home.HomeViewModel
 import com.radiofree.wave.ui.main.MainViewModel
+import com.radiofree.wave.ui.player.PlayerViewModel
 import com.radiofree.wave.ui.search.SearchViewModel
 
 /**
@@ -32,6 +33,12 @@ object AppViewModelProvider {
             SearchViewModel(
                 radioBrowserClient = container.radioBrowserClient,
                 libraryRepository = container.libraryRepository,
+                playerController = container.playerController,
+            )
+        }
+        initializer {
+            val container = radioFreeApplication().container
+            PlayerViewModel(
                 playerController = container.playerController,
             )
         }

@@ -19,6 +19,9 @@ import com.radiofree.wave.domain.model.AppTheme
 import com.radiofree.wave.ui.components.TopBar
 import com.radiofree.wave.ui.home.HomeRoute
 import com.radiofree.wave.ui.main.MainViewModel
+import com.radiofree.wave.ui.player.MiniPlayerBar
+import com.radiofree.wave.ui.player.NowPlayingSheet
+import com.radiofree.wave.ui.player.PlayerViewModel
 import com.radiofree.wave.ui.search.SearchRoute
 import com.radiofree.wave.ui.theme.RadioFreeTheme
 
@@ -31,8 +34,10 @@ object RadioRoutes {
 fun RadioFreeApp(
     onThemeChanged: (Boolean) -> Unit = {},
     mainViewModel: MainViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    playerViewModel: PlayerViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val mainState by mainViewModel.uiState.collectAsStateWithLifecycle()
+    val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val isDarkTheme = mainState.theme == AppTheme.DARK
 
     LaunchedEffect(isDarkTheme) {
@@ -62,6 +67,15 @@ fun RadioFreeApp(
                     onToggleTheme = mainViewModel::toggleTheme,
                 )
             },
+            bottomBar = {
+                if (playerState.currentStation != null) {
+                    MiniPlayerBar(
+                        uiState = playerState,
+                        onOpenSheet = playerViewModel::openSheet,
+                        onTogglePlayPause = playerViewModel::togglePlayPause,
+                    )
+                }
+            },
         ) { innerPadding ->
             NavHost(
                 navController = navController,
@@ -82,6 +96,17 @@ fun RadioFreeApp(
                 composable(RadioRoutes.SEARCH) {
                     SearchRoute()
                 }
+            }
+
+            if (playerState.isSheetOpen && playerState.currentStation != null) {
+                NowPlayingSheet(
+                    uiState = playerState,
+                    onDismiss = playerViewModel::closeSheet,
+                    onTogglePlayPause = playerViewModel::togglePlayPause,
+                    onStopAndClear = playerViewModel::stopAndClear,
+                    onRetry = playerViewModel::retry,
+                    onToggleTrackHistoryExpanded = playerViewModel::toggleTrackHistoryExpanded,
+                )
             }
         }
     }
