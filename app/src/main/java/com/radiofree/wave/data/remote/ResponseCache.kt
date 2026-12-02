@@ -1,9 +1,11 @@
 package com.radiofree.wave.data.remote
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Cache em memória thread-safe com expiração por TTL.
+ * Cache em memória thread-safe com expiração por TTL e single-flight por chave.
  */
 class ResponseCache<V : Any>(
     private val defaultTtlMs: Long = DEFAULT_TTL_MS,
@@ -15,6 +17,7 @@ class ResponseCache<V : Any>(
     )
 
     private val entries = ConcurrentHashMap<String, Entry<V>>()
+    private val keyLocks = ConcurrentHashMap<String, Mutex>()
 
     suspend fun getOrPut(
         key: String,
@@ -27,11 +30,20 @@ class ResponseCache<V : Any>(
             return cached.value
         }
 
-        val loaded = loader()
-        if (ttlMs > 0L) {
-            entries[key] = Entry(value = loaded, expiresAtMs = clock() + ttlMs)
+        val mutex = keyLocks.computeIfAbsent(key) { Mutex() }
+        return mutex.withLock {
+            val recheckNow = clock()
+            val recheckCached = entries[key]
+            if (recheckCached != null && recheckCached.expiresAtMs > recheckNow) {
+                return@withLock recheckCached.value
+            }
+
+            val loaded = loader()
+            if (ttlMs > 0L) {
+                entries[key] = Entry(value = loaded, expiresAtMs = clock() + ttlMs)
+            }
+            loaded
         }
-        return loaded
     }
 
     fun clear() {

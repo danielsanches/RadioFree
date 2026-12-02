@@ -99,6 +99,32 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun `updateManualStation fails on invalid url or missing uuid and preserves createdAt on success`() = runTest {
+        val repo = createRepo()
+        nowMs = 2_000L
+        val uuid = repo.createManualStation("Original", "https://orig.test/live").getOrThrow()
+
+        val invalidUrl = repo.updateManualStation(uuid, "Editado", "ftp://invalido.test/live")
+        assertTrue(invalidUrl.isFailure)
+
+        val notFound = repo.updateManualStation("local-inexistente", "Editado", "https://ok.test/live")
+        assertTrue(notFound.isFailure)
+        assertTrue(notFound.exceptionOrNull() is NoSuchElementException)
+
+        nowMs = 8_500L
+        val success = repo.updateManualStation(uuid, "  Renomeada  ", "  http://nova.test/stream  ")
+        assertTrue(success.isSuccess)
+
+        val stored = dao.getByUuid(uuid)!!
+        assertEquals("Renomeada", stored.name)
+        assertEquals("http://nova.test/stream", stored.url)
+        assertEquals("http://nova.test/stream", stored.urlResolved)
+        assertEquals("http://nova.test/stream", stored.homepage)
+        assertEquals(2_000L, stored.createdAtEpochMs)
+        assertEquals(8_500L, stored.updatedAtEpochMs)
+    }
+
+    @Test
     fun `syncFromRadioBrowser excludes local stations and marks missing remote stations as orphaned`() = runTest {
         val repo = createRepo()
 

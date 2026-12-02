@@ -168,6 +168,18 @@ class RadioBrowserClientTest {
         val recorded = primaryServer.takeRequest()
         assertEquals("POST", recorded.method)
         assertEquals("/json/stations/byuuid", recorded.path)
+        assertEquals(RadioBrowserClient.USER_AGENT, recorded.getHeader("User-Agent"))
         assertEquals("""{"uuids":["u1","u2"]}""", recorded.body.readUtf8())
+    }
+
+    @Test
+    fun `getStationsByUuid skips network call when input is empty or blank`() = runTest {
+        val client = RadioBrowserClient.create(
+            baseUrls = listOf(primaryServer.url("/").toString()),
+        )
+
+        val result = client.getStationsByUuid(listOf("", "   "))
+        assertTrue(result.isEmpty())
+        assertEquals(0, primaryServer.requestCount)
     }
 }

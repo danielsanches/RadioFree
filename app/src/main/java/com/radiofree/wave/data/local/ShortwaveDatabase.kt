@@ -14,7 +14,7 @@ abstract class ShortwaveDatabase : RoomDatabase() {
     abstract fun libraryStationDao(): LibraryStationDao
 
     companion object {
-        private const val DATABASE_NAME = "shortwavenet.db"
+        private const val DATABASE_NAME = "radiofree.db"
 
         fun create(context: Context): ShortwaveDatabase =
             Room.databaseBuilder(
