@@ -168,7 +168,7 @@ app/src/main/java/<base_package>/
 - [x] [03-persistencia-local.md](./03-persistencia-local.md) — Banco Room, `LibraryRepository`, sync e `ThemePreferences` (DataStore).
 - [x] [04-motor-audio-media3.md](./04-motor-audio-media3.md) — `ExoPlayer`, `MediaSessionService`, histórico ICY e `PlayerController`.
 - [x] [05-design-system-e-home.md](./05-design-system-e-home.md) — Tema claro/escuro, `StationAvatar`, navegação e `HomeScreen`.
-- [ ] [06-tela-busca-e-personalizadas.md](./06-tela-busca-e-personalizadas.md) — Abas "Lista padrão" e "Lista personalizada" (CRUD manual).
+- [x] [06-tela-busca-e-personalizadas.md](./06-tela-busca-e-personalizadas.md) — Abas "Lista padrão" e "Lista personalizada" (CRUD manual).
 - [ ] [07-now-playing-mini-player.md](./07-now-playing-mini-player.md) — Mini-player fixo e `ModalBottomSheet` expansível com histórico ICY.
 - [ ] [08-polimento-e-validacao.md](./08-polimento-e-validacao.md) — Permissão `POST_NOTIFICATIONS`, R8/ProGuard, testes e validação em device.
 

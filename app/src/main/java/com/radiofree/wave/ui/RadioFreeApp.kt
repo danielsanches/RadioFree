@@ -1,15 +1,12 @@
 package com.radiofree.wave.ui
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -22,6 +19,7 @@ import com.radiofree.wave.domain.model.AppTheme
 import com.radiofree.wave.ui.components.TopBar
 import com.radiofree.wave.ui.home.HomeRoute
 import com.radiofree.wave.ui.main.MainViewModel
+import com.radiofree.wave.ui.search.SearchRoute
 import com.radiofree.wave.ui.theme.RadioFreeTheme
 
 object RadioRoutes {
@@ -82,15 +80,7 @@ fun RadioFreeApp(
                     )
                 }
                 composable(RadioRoutes.SEARCH) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "Tela de busca (Passo 06)",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    SearchRoute()
                 }
             }
         }

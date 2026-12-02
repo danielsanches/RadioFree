@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.radiofree.wave.RadioFreeApplication
 import com.radiofree.wave.ui.home.HomeViewModel
 import com.radiofree.wave.ui.main.MainViewModel
+import com.radiofree.wave.ui.search.SearchViewModel
 
 /**
  * Factory centralizada para instanciar os ViewModels consumindo o AppContainer.
@@ -22,6 +23,14 @@ object AppViewModelProvider {
         initializer {
             val container = radioFreeApplication().container
             HomeViewModel(
+                libraryRepository = container.libraryRepository,
+                playerController = container.playerController,
+            )
+        }
+        initializer {
+            val container = radioFreeApplication().container
+            SearchViewModel(
+                radioBrowserClient = container.radioBrowserClient,
                 libraryRepository = container.libraryRepository,
                 playerController = container.playerController,
             )
