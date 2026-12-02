@@ -1,0 +1,68 @@
+# Passo 01 — Bootstrap do Projeto Android Nativo
+
+## Objetivo
+Criar a estrutura inicial compilável do projeto Android nativo em `D:\GIt\RadioFree` usando Gradle Kotlin DSL, Version Catalog e Jetpack Compose, já configurado com permissões, segurança de rede para streams HTTP e identidade visual do app.
+
+---
+
+## Pré-requisitos e Ambiente Local
+Conforme verificado no ambiente:
+- **Android SDK:** `%LOCALAPPDATA%\Android\Sdk`
+- **JDK / JBR:** `C:\Program Files\Android\Android Studio\jbr` (caso `java` não esteja no `PATH`, definir `JAVA_HOME` apontando para o JBR ao rodar `./gradlew`).
+
+---
+
+## Configurações do Projeto
+
+### 1. SDK e Identidade (`app/build.gradle.kts`)
+- `compileSdk = 35`
+- `targetSdk = 35`
+- `minSdk = 26` *(observação: reduzir para `24` apenas se houver exigência explícita de Android 7.x; `minSdk = 26` simplifica `NotificationChannel` e cobertura de Media3).*
+- `applicationId`: `com.radionet.shortwavenet` *(ou `com.radiofree.wave`, conforme decisão confirmada no `00-plano-geral.md`)*.
+- `versionCode = 1`, `versionName = "1.0.0"`
+- Java / Kotlin JVM target: `17`
+- `buildFeatures { compose = true }`
+
+### 2. Version Catalog (`gradle/libs.versions.toml`)
+Centralizar versões e bibliotecas principais:
+- **Kotlin & Compose:** Kotlin 2.0+, Compose BOM, `material3`, `material-icons-extended`, `navigation-compose`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-compose`, `coroutines-android`
+- **Mídia (Media3):** `media3-exoplayer`, `media3-exoplayer-hls`, `media3-session`, `media3-ui`
+- **Rede & Serialização:** `okhttp`, `okhttp-logging`, `retrofit`, `kotlinx-serialization-json`, `retrofit-kotlinx-serialization`
+- **Persistência:** `room-runtime`, `room-ktx`, `room-compiler` (via KSP), `datastore-preferences`
+- **Imagens:** `coil-compose`
+- **Testes:** `junit`, `kotlinx-coroutines-test`, `okhttp-mockwebserver`, `room-testing`, `androidx-test-ext-junit`
+
+### 3. `AndroidManifest.xml` e Segurança de Rede
+Declarar permissões necessárias:
+- `android.permission.INTERNET`
+- `android.permission.ACCESS_NETWORK_STATE`
+- `android.permission.WAKE_LOCK`
+- `android.permission.FOREGROUND_SERVICE`
+- `android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK`
+- `android.permission.POST_NOTIFICATIONS` *(Android 13+)*
+
+Configurar `<application>`:
+- `android:name=".RadioFreeApplication"`
+- `android:label="@string/app_name"` (`Radio Free Wave`)
+- `android:usesCleartextTraffic="true"`
+- `android:networkSecurityConfig="@xml/network_security_config"`
+
+Criar `app/src/main/res/xml/network_security_config.xml`:
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
+```
+*(Obrigatório porque diversas estações de rádio ainda transmitem streams em `http://` puro).*
+
+### 4. Recursos Iniciais
+- Reaproveitar os ícones de launcher e `app-icon.png` existentes em `D:\GIt\RadioNet\ShortwaveNet\ShortwaveNet.Client\wwwroot\app-icon.png` e `D:\GIt\RadioNet\mobile\android\app\src\main\res\mipmap-*`.
+- Criar `strings.xml` em pt-BR (`app_name = "Radio Free Wave"`).
+- Criar `MainActivity` mínima exibindo um `Text("Radio Free Wave")` dentro do tema base para validar o pipeline de build.
+
+---
+
+## Critério de Conclusão e Validação
+1. Executar `./gradlew assembleDebug` sem erros.
+2. Instalar/abrir o APK no emulador ou aparelho físico exibindo a tela inicial mínima com o nome e ícone corretos do aplicativo.
