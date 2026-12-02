@@ -1,5 +1,10 @@
 package com.radiofree.wave.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -7,7 +12,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -43,6 +53,8 @@ fun RadioFreeApp(
     LaunchedEffect(isDarkTheme) {
         onThemeChanged(isDarkTheme)
     }
+
+    NotificationPermissionEffect(hasActiveStation = playerState.currentStation != null)
 
     RadioFreeTheme(darkTheme = isDarkTheme) {
         val navController = rememberNavController()
@@ -107,6 +119,31 @@ fun RadioFreeApp(
                     onRetry = playerViewModel::retry,
                     onToggleTrackHistoryExpanded = playerViewModel::toggleTrackHistoryExpanded,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NotificationPermissionEffect(hasActiveStation: Boolean) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !hasActiveStation) return
+
+    val context = LocalContext.current
+    var askedThisSession by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { /* Nunca bloqueia reprodução se recusada */ },
+    )
+
+    LaunchedEffect(hasActiveStation, askedThisSession) {
+        if (!askedThisSession) {
+            askedThisSession = true
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
     }

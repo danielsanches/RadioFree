@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.update
 interface PlayerController {
     val state: StateFlow<PlaybackState>
 
+    fun connectIfNeeded() = Unit
+
     fun play(station: Station)
 
     fun togglePlayPause()
@@ -170,6 +172,11 @@ class Media3PlayerController(
         controllerFuture = null
     }
 
+    override fun connectIfNeeded() {
+        if (controller != null || controllerFuture != null) return
+        ensureControllerConnection()
+    }
+
     private fun withController(action: (MediaController) -> Unit) {
         val existing = controller
         if (existing != null) {
@@ -178,6 +185,10 @@ class Media3PlayerController(
         }
 
         pendingAction = action
+        ensureControllerConnection()
+    }
+
+    private fun ensureControllerConnection() {
         if (controllerFuture != null) return
 
         val token = SessionToken(
@@ -198,6 +209,7 @@ class Media3PlayerController(
                         if (pending != null) {
                             pending(connected)
                         } else {
+                            restoreActiveItemIfNeeded(connected)
                             syncStatusFromPlayer()
                         }
                     }
@@ -212,6 +224,39 @@ class Media3PlayerController(
                     }
             },
             ContextCompat.getMainExecutor(appContext),
+        )
+    }
+
+    private fun restoreActiveItemIfNeeded(connected: MediaController) {
+        if (_state.value.currentStation != null) return
+        val item = connected.currentMediaItem ?: return
+        val md = item.mediaMetadata
+        val streamUrl = item.localConfiguration?.uri?.toString()
+        val stationName = md.station?.toString()?.takeIf { it.isNotBlank() }
+            ?: md.artist?.toString()?.takeIf { it.isNotBlank() }
+            ?: md.title?.toString()?.takeIf { it.isNotBlank() }
+            ?: return
+
+        val restoredStation = Station(
+            stationUuid = item.mediaId,
+            name = stationName,
+            url = streamUrl,
+            urlResolved = streamUrl,
+            favicon = md.artworkUri?.toString(),
+            country = md.subtitle?.toString(),
+        )
+        val tracks = trackHistoryTracker.resetForStation(restoredStation.stationUuid)
+        val currentTitle = md.title?.toString()
+        val updatedTracks = if (!currentTitle.isNullOrBlank()) {
+            trackHistoryTracker.recordTitle(currentTitle, ignoreStationName = restoredStation.name)
+        } else {
+            tracks
+        }
+
+        _state.value = PlaybackState(
+            currentStation = restoredStation,
+            status = PlaybackStatus.BUFFERING,
+            trackHistory = updatedTracks,
         )
     }
 

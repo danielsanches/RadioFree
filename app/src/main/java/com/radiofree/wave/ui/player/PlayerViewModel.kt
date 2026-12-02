@@ -25,6 +25,7 @@ class PlayerViewModel(
     private val overlay = MutableStateFlow(UiOverlayState())
 
     init {
+        playerController.connectIfNeeded()
         viewModelScope.launch {
             playerController.state
                 .map { it.currentStation?.stationUuid }

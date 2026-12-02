@@ -38,15 +38,15 @@ Para `isMinifyEnabled = true` no build `release`:
 ## 4. Checklist de Validação Final
 
 ### Verificações Automatizadas
-- [ ] `./gradlew testDebugUnitTest` — 100% dos testes unitários passando:
+- [x] `./gradlew testDebugUnitTest` — 100% dos testes unitários passando:
   - Parsing e filtro `RadioBrowserClient` + cache TTL (`MockWebServer`)
   - Validação de URLs manuais (`StreamUrlValidator`)
   - DAO / `LibraryRepository` (CRUD + `syncFromRadioBrowser` ignorando `isLocal`)
   - `TrackHistoryTracker` (deduplicação + cap 25 + reset)
   - `computeStationInitials`
   - `MainViewModelTest`, `HomeViewModelTest`, `SearchViewModelTest` e `PlayerViewModelTest`
-- [ ] `./gradlew assembleDebug` — APK debug gerado sem warnings críticos.
-- [ ] `./gradlew assembleRelease` — build release (com R8 se habilitado) compilando sem erros.
+- [x] `./gradlew assembleDebug` — APK debug gerado sem warnings críticos.
+- [x] `./gradlew assembleRelease` — build release (com R8 se habilitado) compilando sem erros.
 
 ### Roteiro Manual em Emulador / Dispositivo Físico
 1. **Primeira abertura (vazio):** app abre no tema escuro, exibe tela de boas-vindas e botão "Buscar estação".
