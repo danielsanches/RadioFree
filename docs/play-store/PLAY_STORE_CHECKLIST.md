@@ -4,12 +4,14 @@
 - **Arquivo gerado:** `app/build/outputs/bundle/release/app-release.aab`
 - **Package Name (`applicationId`):** `com.radiofree.wave`
 - **Versão atual:** `versionCode = 1` / `versionName = "1.0.0"`
-- **SDKs:** `minSdk = 26` (Android 8.0+) / `targetSdk = 36`
+- **SDKs:** `minSdk = 26` (Android 8.0+) / `compileSdk = 36` / `targetSdk = 36`
 - **Otimização:** R8 (`isMinifyEnabled = true`) e `isShrinkResources = true` ativos.
-- **Assinatura:** assinado com `keystore/radiofree-release.jks` via `keystore.properties` (ambos fora do Git via `.gitignore`).
+- **Símbolos de desofuscação (opcional, recomendado):** `app/build/outputs/mapping/release/mapping.txt` — faça upload no Play Console (em **App Bundle Explorer** ou ao enviar a versão) para desofuscar stacktraces de crash.
+- **Compatibilidade 16 KB page size:** verificada no `.aab` — as bibliotecas nativas 64-bit empacotadas pelas dependências AndroidX (`libandroidx.graphics.path.so` e `libdatastore_shared_counter.so` em `arm64-v8a` e `x86_64`) possuem todos os segmentos `PT_LOAD` alinhados em `0x4000` (16384 bytes / 16 KB).
+- **Assinatura:** upload keystore PKCS12 gerada localmente em `keystore/radiofree-release.jks` (`alias = radiofree`) configurada via `keystore.properties` (ambos protegidos fora do Git via `.gitignore`).
 - **Comando para regerar no futuro** (sempre incrementando `versionCode` em `app/build.gradle.kts` antes de novo upload):
   ```powershell
-  .\gradlew.bat testDebugUnitTest bundleRelease
+  .\gradlew.bat testDebugUnitTest lintRelease bundleRelease
   ```
 
 > **Backup obrigatório:** guarde cópias seguras de `keystore/radiofree-release.jks` e `keystore.properties` fora do projeto (nuvem privada / cofre de senhas). Se você perder essa chave, terá que solicitar reset de upload key no Play Console.
@@ -17,11 +19,14 @@
 ---
 
 ## 2. Política de Privacidade (URL obrigatória)
-- Arquivo pronto em: `docs/play-store/privacy-policy.html`
-- **Antes de publicar:**
-  1. Substitua `SEU_EMAIL_DE_CONTATO@EXEMPLO.COM` pelo seu e-mail de desenvolvedor.
-  2. Hospede esse HTML em uma URL pública HTTPS (ex.: **GitHub Pages**, Cloudflare Pages ou Netlify — todos gratuitos).
-  3. Cole a URL pública no Play Console em **Conteúdo do app → Política de privacidade**.
+- Política HTML pronta em: `docs/play-store/privacy-policy.html` (e-mail de contato: `dss.fre.apps@gmail.com`).
+- Página inicial para GitHub Pages pronta em: `docs/index.html`.
+- **Como publicar gratuitamente no GitHub Pages:**
+  1. Faça push da branch `main` (contendo a pasta `docs/`).
+  2. No repositório GitHub, acesse **Settings → Pages**.
+  3. Em **Build and deployment**, selecione **Deploy from a branch**, branch `main` e pasta `/docs`, depois clique em **Save**.
+  4. Aguarde o deploy e confirme que a URL `https://danielsanches.github.io/RadioFree/play-store/privacy-policy.html` abre corretamente em HTTPS.
+  5. Cole essa URL no Play Console em **Conteúdo do app → Política de privacidade**.
 
 ---
 
@@ -48,12 +53,10 @@
 
 ---
 
-## 4. Assets Visuais (pendência manual)
-O Google Play Console exige:
-- [ ] **Ícone do app:** `512 x 512 px`, PNG (32-bit), até 1 MB.
-  - *Atenção:* o arquivo atual `app/src/main/res/drawable/app_icon.png` tem `193 x 189 px` (abaixo do mínimo exigido pela loja).
-- [ ] **Imagem de destaque (Feature Graphic):** `1024 x 500 px`, PNG ou JPG, até 15 MB.
-- [ ] **Capturas de tela (Smartphone):** mínimo de 2 (recomendado 4 a 6) — ex.: Home, Busca, Player expandido (Now Playing) e Estações personalizadas.
+## 4. Assets Visuais
+- [x] **Ícone do app:** `docs/play-store/assets/play-store-icon-512.png` (`512 x 512 px`, PNG 32-bit, <= 1 MB) — e ícones adaptativos/monocromáticos/mipmaps do app atualizados em `app/src/main/res/`.
+- [x] **Imagem de destaque (Feature Graphic):** `docs/play-store/assets/feature-graphic-1024x500.png` (`1024 x 500 px`, PNG, <= 15 MB).
+- [ ] **Capturas de tela (Smartphone):** mínimo de 2 (recomendado 4 a 6) geradas em dispositivo real ou emulador — ex.: Home, Busca, Player expandido (Now Playing) e Estações personalizadas.
 
 ---
 

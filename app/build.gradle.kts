@@ -31,10 +31,23 @@ android {
     signingConfigs {
         if (keystorePropsFile.exists()) {
             create("release") {
-                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
+                val storeFilePath = requireNotNull(
+                    keystoreProps.getProperty("storeFile")?.takeIf { it.isNotBlank() }
+                ) { "Propriedade 'storeFile' ausente em keystore.properties" }
+                val storePass = requireNotNull(
+                    keystoreProps.getProperty("storePassword")?.takeIf { it.isNotBlank() }
+                ) { "Propriedade 'storePassword' ausente em keystore.properties" }
+                val alias = requireNotNull(
+                    keystoreProps.getProperty("keyAlias")?.takeIf { it.isNotBlank() }
+                ) { "Propriedade 'keyAlias' ausente em keystore.properties" }
+                val keyPass = requireNotNull(
+                    keystoreProps.getProperty("keyPassword")?.takeIf { it.isNotBlank() }
+                ) { "Propriedade 'keyPassword' ausente em keystore.properties" }
+
+                storeFile = rootProject.file(storeFilePath)
+                storePassword = storePass
+                keyAlias = alias
+                keyPassword = keyPass
             }
         }
     }
@@ -90,7 +103,6 @@ dependencies {
     implementation(libs.androidx.media3.ui)
 
     implementation(libs.okhttp)
-    implementation(libs.okhttp.logging)
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)
