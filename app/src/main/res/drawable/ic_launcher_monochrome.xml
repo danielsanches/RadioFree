@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Microfone central minimalista + arcos de ondas de rádio na safe zone [28..80] -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,38c-3.87,0 -7,3.13 -7,7v11c0,3.87 3.13,7 7,7s7,-3.13 7,-7V45c0,-3.87 -3.13,-7 -7,-7z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43,54c0,6.08 4.92,11 11,11s11,-4.92 11,-11"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,65v8M47,73h14"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M37,43.5a20,20 0 0,0 0,19"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31,38.5a28,28 0 0,0 0,29"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M71,43.5a20,20 0 0,1 0,19"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M77,38.5a28,28 0 0,1 0,29"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+</vector>

@@ -2,8 +2,8 @@ package com.radiofree.wave.playback
 
 import android.content.ComponentName
 import android.content.Context
-import android.net.Uri
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -110,7 +110,7 @@ class Media3PlayerController(
             .setSubtitle(station.country)
             .apply {
                 station.favicon?.trim()?.takeIf { it.isNotEmpty() }?.let { rawUri ->
-                    setArtworkUri(Uri.parse(rawUri))
+                    setArtworkUri(rawUri.toUri())
                 }
             }
             .build()

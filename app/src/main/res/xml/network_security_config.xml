@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true" />
+<!--
+  Tráfego cleartext (http://) é permitido exclusivamente porque diversas emissoras de rádio
+  externas e URLs personalizadas usam streams HTTP legados. A API do Radio Browser usa HTTPS.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration" />
 </network-security-config>
