@@ -111,3 +111,19 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.kotlinx.coroutines.test)
 }
+
+val releaseApkFile = layout.buildDirectory.file("outputs/apk/release/app-release.apk")
+val releaseExportDir = providers.gradleProperty("releaseApkExportDir")
+    .orElse("D:/GIt/AppServer/data/repo")
+val releaseApkName = "RadioFreeWave-${android.defaultConfig.versionName}.apk"
+
+val copyReleaseApkToRepo = tasks.register<Copy>("copyReleaseApkToRepo") {
+    from(releaseApkFile)
+    into(releaseExportDir.map { file(it) })
+    rename { releaseApkName }
+    onlyIf { releaseApkFile.get().asFile.exists() }
+}
+
+tasks.matching { it.name == "assembleRelease" }.configureEach {
+    finalizedBy(copyReleaseApkToRepo)
+}
