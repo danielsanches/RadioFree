@@ -1,8 +1,6 @@
 package com.radiofree.wave.ui.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,10 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -31,9 +27,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -45,8 +45,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.radiofree.wave.R
 import com.radiofree.wave.di.AppViewModelProvider
 import com.radiofree.wave.domain.model.LibraryStation
+import com.radiofree.wave.ui.components.EqualizerBars
+import com.radiofree.wave.ui.components.GradientButton
+import com.radiofree.wave.ui.components.HardwareCard
+import com.radiofree.wave.ui.components.HardwareIconButton
 import com.radiofree.wave.ui.components.StationAvatar
-import com.radiofree.wave.ui.theme.LocalRadioFreeColors
 
 @Composable
 fun HomeRoute(
@@ -78,6 +81,8 @@ fun HomeScreen(
     onDismissError: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var stationToRemove by remember { mutableStateOf<LibraryStation?>(null) }
+
     Box(modifier = modifier.fillMaxSize()) {
         when {
             uiState.isLoading && uiState.stations.isEmpty() -> {
@@ -105,7 +110,7 @@ fun HomeScreen(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         if (!uiState.errorMessage.isNullOrBlank()) {
                             item(key = "home-error") {
@@ -126,12 +131,40 @@ fun HomeScreen(
                                 station = station,
                                 isPlaying = isPlaying,
                                 onClick = { onPlayStation(station) },
-                                onRemove = { onRemoveStation(station.uuid) },
+                                onRemove = { stationToRemove = station },
                             )
                         }
                     }
                 }
             }
+        }
+
+        stationToRemove?.let { station ->
+            val stationName = station.metadata.name.ifBlank { station.uuid }
+            AlertDialog(
+                onDismissRequest = { stationToRemove = null },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                title = { Text("Remover estação") },
+                text = { Text("Deseja remover \"$stationName\" da sua biblioteca?") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            onRemoveStation(station.uuid)
+                            stationToRemove = null
+                        },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                    ) {
+                        Text("Remover")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { stationToRemove = null }) {
+                        Text("Cancelar")
+                    }
+                },
+            )
         }
     }
 }
@@ -165,13 +198,10 @@ private fun EmptyLibraryContent(
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(24.dp))
-        Button(
+        GradientButton(
+            text = "Buscar estação",
             onClick = onNavigateToSearch,
-            shape = RoundedCornerShape(50),
-            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
-        ) {
-            Text(text = "Buscar estação")
-        }
+        )
     }
 }
 
@@ -182,38 +212,27 @@ private fun LibraryStationRow(
     onClick: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    val extraColors = LocalRadioFreeColors.current
     val md = station.metadata
     val country = md.country?.trim()?.takeIf { it.isNotEmpty() } ?: "—"
     val codec = md.codec?.trim()?.takeIf { it.isNotEmpty() } ?: "—"
 
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isPlaying) {
-                extraColors.activeCardHighlight
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-        ),
-        border = BorderStroke(
-            width = if (isPlaying) 1.5.dp else 1.dp,
-            color = if (isPlaying) MaterialTheme.colorScheme.primary else extraColors.border,
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
+    HardwareCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        highlight = isPlaying,
+        onClick = onClick,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             StationAvatar(
                 name = md.name,
                 imageUrl = md.favicon,
+                size = 52.dp,
             )
 
             Column(modifier = Modifier.weight(1f)) {
@@ -242,21 +261,22 @@ private fun LibraryStationRow(
             }
 
             if (isPlaying) {
-                Icon(
-                    imageVector = Icons.Filled.GraphicEq,
-                    contentDescription = "Tocando",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
+                EqualizerBars(
+                    modifier = Modifier.size(width = 28.dp, height = 22.dp),
+                    barCount = 4,
+                    barWidth = 2.5.dp,
+                    gap = 2.dp,
                 )
             }
 
-            IconButton(onClick = onRemove) {
-                Icon(
-                    imageVector = Icons.Filled.DeleteOutline,
-                    contentDescription = "Remover da biblioteca",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            HardwareIconButton(
+                imageVector = Icons.Filled.DeleteOutline,
+                contentDescription = "Remover da biblioteca",
+                onClick = onRemove,
+                size = 40.dp,
+                iconSize = 20.dp,
+                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -267,7 +287,7 @@ private fun ErrorBanner(
     onDismiss: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.errorContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {

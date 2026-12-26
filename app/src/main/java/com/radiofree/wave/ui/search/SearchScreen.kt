@@ -1,6 +1,8 @@
 package com.radiofree.wave.ui.search
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,25 +27,22 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,7 +50,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.radiofree.wave.di.AppViewModelProvider
 import com.radiofree.wave.domain.model.LibraryStation
 import com.radiofree.wave.domain.model.Station
+import com.radiofree.wave.ui.components.GradientButton
+import com.radiofree.wave.ui.components.HardwareButton
+import com.radiofree.wave.ui.components.HardwareButtonStyle
+import com.radiofree.wave.ui.components.HardwareCard
+import com.radiofree.wave.ui.components.HardwareIconButton
+import com.radiofree.wave.ui.components.LedDot
 import com.radiofree.wave.ui.components.StationAvatar
+import com.radiofree.wave.ui.components.hardwarePanelBrush
+import com.radiofree.wave.ui.components.hardwareTextFieldColors
 import com.radiofree.wave.ui.theme.LocalRadioFreeColors
 
 @Composable
@@ -83,7 +92,6 @@ fun SearchRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
     uiState: SearchUiState,
@@ -107,19 +115,24 @@ fun SearchScreen(
     onDismissError: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val selectedIndex = if (uiState.activeTab == SearchTab.DEFAULT) 0 else 1
-
     Column(modifier = modifier.fillMaxSize()) {
-        PrimaryTabRow(selectedTabIndex = selectedIndex) {
-            Tab(
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            HardwareTab(
+                text = "Lista padrão",
                 selected = uiState.activeTab == SearchTab.DEFAULT,
                 onClick = { onSelectTab(SearchTab.DEFAULT) },
-                text = { Text("Lista padrão") },
+                modifier = Modifier.weight(1f),
             )
-            Tab(
+            HardwareTab(
+                text = "Lista personalizada",
                 selected = uiState.activeTab == SearchTab.CUSTOM,
                 onClick = { onSelectTab(SearchTab.CUSTOM) },
-                text = { Text("Lista personalizada") },
+                modifier = Modifier.weight(1f),
             )
         }
 
@@ -163,6 +176,64 @@ fun SearchScreen(
 }
 
 @Composable
+private fun HardwareTab(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalRadioFreeColors.current
+    val shape = RoundedCornerShape(16.dp)
+    val brush = if (selected) {
+        hardwarePanelBrush()
+    } else {
+        Brush.verticalGradient(listOf(colors.recessed, colors.recessed))
+    }
+    Box(
+        modifier = modifier
+            .height(46.dp)
+            .shadow(if (selected) 6.dp else 0.dp, shape)
+            .clip(shape)
+            .background(brush)
+            .border(
+                width = if (selected) 1.5.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.primary else colors.border,
+                shape = shape,
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (selected) {
+                LedDot(color = MaterialTheme.colorScheme.primary, size = 6.dp)
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (selected) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth(0.55f)
+                    .height(2.dp)
+                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(1.dp)),
+            )
+        }
+    }
+}
+
+@Composable
 private fun SearchDefaultTab(
     uiState: SearchUiState,
     onNameQueryChange: (String) -> Unit,
@@ -189,6 +260,8 @@ private fun SearchDefaultTab(
                 label = { Text("Nome") },
                 placeholder = { Text("Ex: jazz") },
                 singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                colors = hardwareTextFieldColors(),
                 modifier = Modifier.weight(1f),
             )
             OutlinedTextField(
@@ -197,6 +270,8 @@ private fun SearchDefaultTab(
                 label = { Text("País") },
                 placeholder = { Text("Ex: Brazil") },
                 singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                colors = hardwareTextFieldColors(),
                 modifier = Modifier.weight(1f),
             )
         }
@@ -207,26 +282,24 @@ private fun SearchDefaultTab(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(
+            GradientButton(
+                text = "Buscar",
                 onClick = onSearch,
                 enabled = !uiState.isLoading,
                 modifier = Modifier.weight(1f),
-            ) {
-                Text("Buscar")
-            }
-            OutlinedButton(
+            )
+            HardwareButton(
+                text = "Populares",
                 onClick = onLoadPopular,
                 enabled = !uiState.isLoading,
                 modifier = Modifier.weight(1f),
-            ) {
-                Text("Populares")
-            }
-            OutlinedButton(
+            )
+            HardwareButton(
+                text = "Limpar",
                 onClick = onClearSearch,
                 enabled = !uiState.isLoading,
-            ) {
-                Text("Limpar")
-            }
+                style = HardwareButtonStyle.Ghost,
+            )
         }
 
         if (!uiState.errorMessage.isNullOrBlank()) {
@@ -260,11 +333,24 @@ private fun SearchDefaultTab(
             }
 
             else -> {
-                Text(
-                    text = "${uiState.results.size} resultados",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "${uiState.results.size} resultados",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    LedDot(color = MaterialTheme.colorScheme.secondary, size = 5.dp)
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(
+                        text = "Radio Browser",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                    )
+                }
                 Spacer(modifier = Modifier.height(8.dp))
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -300,13 +386,9 @@ private fun SearchResultRow(
     onTogglePreview: () -> Unit,
     onSave: () -> Unit,
 ) {
-    val extraColors = LocalRadioFreeColors.current
-
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, extraColors.border),
+    HardwareCard(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
     ) {
         Row(
             modifier = Modifier
@@ -318,6 +400,7 @@ private fun SearchResultRow(
             StationAvatar(
                 name = station.name,
                 imageUrl = station.favicon,
+                size = 46.dp,
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -334,24 +417,27 @@ private fun SearchResultRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onTogglePreview) {
-                Icon(
-                    imageVector = if (isCurrentPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    contentDescription = if (isCurrentPlaying) "Pausar pré-escuta" else "Ouvir estação",
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-            IconButton(onClick = onSave) {
-                Icon(
-                    imageVector = if (isSaved) Icons.Filled.BookmarkAdded else Icons.Filled.BookmarkBorder,
-                    contentDescription = if (isSaved) "Salva na biblioteca" else "Salvar na biblioteca",
-                    tint = if (isSaved) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            }
+            HardwareIconButton(
+                imageVector = if (isCurrentPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                contentDescription = if (isCurrentPlaying) "Pausar pré-escuta" else "Ouvir estação",
+                onClick = onTogglePreview,
+                size = 40.dp,
+                iconSize = 22.dp,
+                iconTint = MaterialTheme.colorScheme.primary,
+            )
+            HardwareIconButton(
+                imageVector = if (isSaved) Icons.Filled.BookmarkAdded else Icons.Filled.BookmarkBorder,
+                contentDescription = if (isSaved) "Salva na biblioteca" else "Salvar na biblioteca",
+                onClick = onSave,
+                size = 40.dp,
+                iconSize = 20.dp,
+                iconTint = if (isSaved) {
+                    MaterialTheme.colorScheme.secondary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                accentRing = if (isSaved) MaterialTheme.colorScheme.secondary else null,
+            )
         }
     }
 }
@@ -378,6 +464,8 @@ private fun SearchCustomTab(
             label = { Text("Adicionar manualmente (nome)") },
             placeholder = { Text("Ex: Rádio Viola Caipira") },
             singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            colors = hardwareTextFieldColors(),
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -387,15 +475,16 @@ private fun SearchCustomTab(
             label = { Text("URL de stream") },
             placeholder = { Text("Ex: https://servidor/stream.mp3") },
             singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            colors = hardwareTextFieldColors(),
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(10.dp))
-        Button(
+        GradientButton(
+            text = "Salvar URL",
             onClick = onAddManual,
             modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("Salvar URL")
-        }
+        )
 
         if (!uiState.errorMessage.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(10.dp))
@@ -449,13 +538,9 @@ private fun ManualStationRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val extraColors = LocalRadioFreeColors.current
-
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, extraColors.border),
+    HardwareCard(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
     ) {
         Row(
             modifier = Modifier
@@ -467,6 +552,7 @@ private fun ManualStationRow(
             StationAvatar(
                 name = station.metadata.name,
                 imageUrl = null,
+                size = 46.dp,
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -483,27 +569,30 @@ private fun ManualStationRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onTogglePreview) {
-                Icon(
-                    imageVector = if (isCurrentPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    contentDescription = if (isCurrentPlaying) "Pausar" else "Reproduzir",
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-            IconButton(onClick = onEdit) {
-                Icon(
-                    imageVector = Icons.Filled.Edit,
-                    contentDescription = "Editar rádio personalizada",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Filled.DeleteOutline,
-                    contentDescription = "Remover rádio personalizada",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            HardwareIconButton(
+                imageVector = if (isCurrentPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                contentDescription = if (isCurrentPlaying) "Pausar" else "Reproduzir",
+                onClick = onTogglePreview,
+                size = 40.dp,
+                iconSize = 22.dp,
+                iconTint = MaterialTheme.colorScheme.primary,
+            )
+            HardwareIconButton(
+                imageVector = Icons.Filled.Edit,
+                contentDescription = "Editar rádio personalizada",
+                onClick = onEdit,
+                size = 38.dp,
+                iconSize = 18.dp,
+                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HardwareIconButton(
+                imageVector = Icons.Filled.DeleteOutline,
+                contentDescription = "Remover rádio personalizada",
+                onClick = onDelete,
+                size = 38.dp,
+                iconSize = 19.dp,
+                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -528,6 +617,8 @@ private fun EditManualStationDialog(
                     onValueChange = onNameChange,
                     label = { Text("Nome") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = hardwareTextFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
@@ -535,6 +626,8 @@ private fun EditManualStationDialog(
                     onValueChange = onUrlChange,
                     label = { Text("URL de stream") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = hardwareTextFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (!errorMessage.isNullOrBlank()) {
@@ -547,7 +640,7 @@ private fun EditManualStationDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onConfirm) {
+            TextButton(onClick = onConfirm) {
                 Text("Salvar")
             }
         },
@@ -565,7 +658,7 @@ private fun SearchErrorBanner(
     onDismiss: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.errorContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
