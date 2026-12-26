@@ -85,7 +85,7 @@ fun TopBar(
                         modifier = Modifier.size(28.dp),
                     )
                     Text(
-                        text = "Radio Free Wave",
+                        text = "Free Wave",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,

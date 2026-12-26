@@ -186,7 +186,7 @@ private fun EmptyLibraryContent(
         )
         Spacer(modifier = Modifier.height(20.dp))
         Text(
-            text = "Bem-vindo ao Radio Free Wave",
+            text = "Bem-vindo ao Free Wave",
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
         )

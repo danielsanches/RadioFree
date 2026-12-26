@@ -222,7 +222,7 @@ fun SpectrumDisplay(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "RADIOFREE",
+                text = "FREEWAVE",
                 color = Color(0xFF8C9AB0),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
