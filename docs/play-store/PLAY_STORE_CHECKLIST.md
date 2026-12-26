@@ -3,7 +3,7 @@
 ## 1. Pacote de Release (`.aab`)
 - **Arquivo gerado:** `app/build/outputs/bundle/release/app-release.aab`
 - **Package Name (`applicationId`):** `com.radiofree.wave`
-- **Versão atual:** `versionCode = 1` / `versionName = "1.0.0"`
+- **Versão atual:** `versionCode = 2` / `versionName = "1.0.1"`
 - **SDKs:** `minSdk = 26` (Android 8.0+) / `compileSdk = 36` / `targetSdk = 36`
 - **Otimização:** R8 (`isMinifyEnabled = true`) e `isShrinkResources = true` ativos.
 - **Símbolos de desofuscação (opcional, recomendado):** `app/build/outputs/mapping/release/mapping.txt` — faça upload no Play Console (em **App Bundle Explorer** ou ao enviar a versão) para desofuscar stacktraces de crash.
